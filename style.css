@@ -545,18 +545,18 @@ section:first-of-type { border-top: none; padding-top: 16px; }
   transition: background .15s ease, padding-left .15s ease;
 }
 
-.project-card:hover {
+a.project-card:hover {
   background: var(--bg-alt);
   padding-left: 12px;
   color: var(--ink);
 }
 
-.project-card:hover .project-arrow {
+a.project-card:hover .project-arrow {
   transform: translateX(4px);
   color: var(--ink);
 }
 
-.project-card:hover .project-title {
+a.project-card:hover .project-title {
   color: var(--accent);
 }
 
@@ -1057,7 +1057,7 @@ footer a:hover { color: var(--ink); }
   }
 
   .project-card { grid-template-columns: 1fr auto; gap: 12px; padding: 18px 4px; }
-  .project-card:hover { padding-left: 4px; }
+  a.project-card:hover { padding-left: 4px; }
   .project-date { grid-column: 1 / -1; padding-top: 0; margin-bottom: 4px; }
 
   .entry, .award {
