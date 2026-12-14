@@ -1071,6 +1071,40 @@ footer a:hover { color: var(--ink); }
   .figure-grid { grid-template-columns: 1fr; }
 }
 
+.figure-grid.figure-grid--comparison {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  max-width: 560px;
+}
+
+.figure-grid.figure-grid--stack {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.figure-grid--comparison img,
+.figure-grid--stack img {
+  height: auto;
+}
+
+.figure-grid video {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg-alt);
+}
+
+.detail-demo {
+  margin: 0 0 24px;
+}
+
+.detail-demo summary {
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
 /* ============================================
    Responsive
    ============================================ */
