@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EEG 기반 이미지 생성 연구 - Junseong Park</title>
+  <meta name="description" content="뇌파 기반 이미지 복원과 자극 제시 순서의 영향을 분석한 국립한밭대학교 AiRLab·ETRI 공동 연구">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..600&amp;family=Geist:wght@300..700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
+  <link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+  <nav class="top-nav">
+    <div class="nav-inner">
+      <a href="../../" class="nav-name">Junseong Park</a>
+      <ul class="nav-links">
+        <li><a href="../../#about">About</a></li>
+        <li><a href="../../#experience">Experience</a></li>
+        <li><a href="../../#publications">Publications</a></li>
+        <li><a href="../../#projects">Projects</a></li>
+        <li><a href="../../#awards">Awards</a></li>
+        <li><a href="../../#skills">Skills</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main class="detail-main">
+    <a href="../../#projects" class="back-link" lang="en">← Back to projects</a>
+
+    <header class="detail-header">
+      <div class="detail-meta">
+        <span>2026.06–현재</span>
+        <span class="sep" aria-hidden="true">·</span>
+        <span>국립한밭대학교 AiRLab · ETRI</span>
+      </div>
+      <h1 class="detail-title">EEG 기반 이미지 생성 연구</h1>
+      <p class="detail-subtitle">
+        이미지를 보는 동안과 떠올리는 동안의 뇌파에서 시각 정보를 얼마나 복원할 수 있는지 실험하고,
+        자극 제시 순서가 평가 점수에 미치는 영향을 분석했습니다.
+      </p>
+    </header>
+
+    <section class="detail-section">
+      <h2>주요 결과</h2>
+      <dl class="detail-metrics">
+        <div>
+          <dt>이미지를 보는 동안의 복원 점수</dt>
+          <dd><strong>+8.2%p</strong>시간상 인접 자극끼리 비교했을 때, 자극 전 뇌파 대비 CLIP 2지선다 점수 차이</dd>
+        </div>
+        <div>
+          <dt>도형 위치·색 판독</dt>
+          <dd><strong>각 40%</strong>이미지를 보는 동안의 뇌파로 각각 5개 후보 중 선택, 우연 수준 20%</dd>
+        </div>
+        <div>
+          <dt>심상 생생함 예측</dt>
+          <dd><strong>AUC 0.73</strong>습식 전극으로 측정한 참가자 1명의 자기보고 응답을 구분한 결과</dd>
+        </div>
+      </dl>
+    </section>
+
+    <section class="detail-section">
+      <h2>수행 내용</h2>
+      <ul>
+        <li><strong>뇌파 전처리</strong> — ETRI가 수집한 4개 세션의 원시 EEG를 다시 처리하고, 보기·회상·심상 조건별로 분석했습니다.</li>
+        <li><strong>이미지 복원</strong> — 릿지 회귀로 뇌파를 CLIP 이미지 임베딩에 매핑하고, 사전학습된 SDXL-Turbo와 IP-Adapter로 복원 이미지를 생성했습니다.</li>
+        <li><strong>대조 실험</strong> — 자극 전 뇌파와 제시 순서만 사용한 기준선을 두고, 시간상 가까운 자극 간 비교와 순서를 순환 이동한 대조 검정으로 순서 효과를 확인했습니다.</li>
+      </ul>
+    </section>
+
+    <section class="detail-section">
+      <h2>결과 해석과 후속 과제</h2>
+      <p>
+        전체 후보를 비교하면 뇌파 없이 자극의 제시 순서만 사용한 기준선이 뇌파 복원 점수보다 높았습니다.
+        순서 효과를 줄인 비교에서는 이미지를 보는 동안 약한 시각 정보가 관찰됐고,
+        회상 조건에서는 뚜렷한 복원 근거를 확보하기 어려웠습니다.
+      </p>
+      <p>후속 수집 설계로 런마다 자극 순서를 무작위화하고, 학습에 사용하지 않은 이미지로 평가하는 방식을 제안했습니다.</p>
+    </section>
+  </main>
+
+  <footer id="site-footer" data-home="../../"></footer>
+  <script src="../../assets/footer.js"></script>
+</body>
+</html>

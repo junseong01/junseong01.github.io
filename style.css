@@ -873,6 +873,7 @@ footer a:hover { color: var(--ink); }
   margin-bottom: 40px;
 }
 
+.detail-section h2,
 .detail-section h3 {
   font-family: var(--sans);
   font-size: 18px;
@@ -889,6 +890,42 @@ footer a:hover { color: var(--ink); }
   color: var(--ink-soft);
   margin-bottom: 12px;
   max-width: 65ch;
+}
+
+.detail-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: 12px;
+  margin: 16px 0;
+}
+
+.detail-metrics > div {
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg-alt);
+}
+
+.detail-metrics dt {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+.detail-metrics dd {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+
+.detail-metrics strong {
+  display: block;
+  margin: 6px 0 4px;
+  font-size: 24px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
 }
 
 .detail-section ul {

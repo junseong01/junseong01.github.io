@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AAM 영상·공간 정합 및 위치 추정 PoC - Junseong Park</title>
+  <meta name="description" content="항공 영상과 지도를 정합해 위치를 연속 추정하고 시변 환경 대응 성능을 평가한 국립한밭대학교 AiRLab·ETRI 연구">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..600&amp;family=Geist:wght@300..700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
+  <link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+  <nav class="top-nav">
+    <div class="nav-inner">
+      <a href="../../" class="nav-name">Junseong Park</a>
+      <ul class="nav-links">
+        <li><a href="../../#about">About</a></li>
+        <li><a href="../../#experience">Experience</a></li>
+        <li><a href="../../#publications">Publications</a></li>
+        <li><a href="../../#projects">Projects</a></li>
+        <li><a href="../../#awards">Awards</a></li>
+        <li><a href="../../#skills">Skills</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main class="detail-main">
+    <a href="../../#projects" class="back-link" lang="en">← Back to projects</a>
+
+    <header class="detail-header">
+      <div class="detail-meta">
+        <span>2026.08–2026.11</span>
+        <span class="sep" aria-hidden="true">·</span>
+        <span>국립한밭대학교 AiRLab · ETRI</span>
+      </div>
+      <h1 class="detail-title">AAM 영상·공간 정합 및 위치 추정 PoC</h1>
+      <p class="detail-subtitle">
+        위성항법(GNSS)을 사용할 수 없는 조건에서 항공 카메라 영상과 정사영상을 맞춰 위치를 구하고,
+        프레임 사이의 이동량을 결합해 위치와 진행 방향을 연속 추정하는 모듈을 개발했습니다.
+      </p>
+    </header>
+
+    <section class="detail-section">
+      <h2>주요 결과</h2>
+      <p>2026년 12월 후속 시뮬레이션 평가 기준입니다.</p>
+      <dl class="detail-metrics">
+        <div>
+          <dt>연속 위치 추정 오차</dt>
+          <dd><strong>3.3 / 4.2 m</strong>평가 경로 총 54 km에서 고도 300 m / 600 m 조건별 수평 RMSE</dd>
+        </div>
+        <div>
+          <dt>외관 변화 조건의 단일 정합</dt>
+          <dd><strong>99.9%</strong>노출·야간·기상 등 합성 외관 변화 25개 조건에서 10 m 이내 평균 비율</dd>
+        </div>
+        <div>
+          <dt>고속 조건의 연속 위치 추정</dt>
+          <dd><strong>6.6 m</strong>고도 600 m, 프레임 간격을 조정해 재현한 등가 속도 70 m/s에서의 수평 RMSE</dd>
+        </div>
+      </dl>
+    </section>
+
+    <section class="detail-section">
+      <h2>수행 내용</h2>
+      <ul>
+        <li><strong>시뮬레이션 데이터 구축</strong> — AirSim·ROS 2로 항공 영상과 기준 위치·자세를 수집하고, 정사영상과 비교할 개발·평가 경로를 분리했습니다.</li>
+        <li><strong>영상·지도 정합</strong> — 여러 정합기를 동일 조건에서 비교하고, LoRetta 정합 결과에 카메라 기울기 보정을 적용해 지도 기준 위치를 얻었습니다.</li>
+        <li><strong>연속 위치 추정</strong> — 영상 간 이동량(KLT 기반 시각 주행거리계)과 지도 정합 위치를 확장 칼만 필터(EKF)로 결합했습니다. 정합 결과가 늦게 도착하면 촬영 시점에 반영하고, 신뢰도가 낮은 정합 결과는 제외했습니다.</li>
+      </ul>
+    </section>
+
+    <section class="detail-section">
+      <h2>검증 범위</h2>
+      <p>
+        연속 위치 추정은 시뮬레이션 경로에서 평가했습니다. 외관·지도 구조 변화는 합성 조건으로 만들었고,
+        고속 실험은 프레임 간격을 조정해 재현했습니다. 실제 고속 비행에서 발생하는 모션 블러와
+        롤링 셔터의 영향은 실사 데이터로 추가 검증할 과제로 남았습니다.
+      </p>
+    </section>
+  </main>
+
+  <footer id="site-footer" data-home="../../"></footer>
+  <script src="../../assets/footer.js"></script>
+</body>
+</html>
