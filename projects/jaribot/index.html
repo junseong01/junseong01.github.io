@@ -54,8 +54,10 @@
       <a href="#overview">배경</a>
       <a href="#contributions">역할</a>
       <a href="#example">데모</a>
+      <a href="#data">데이터·전처리</a>
       <a href="#approach">구현과 검증</a>
-      <a href="#results">팀 성과</a>
+      <a href="#results">검증 결과</a>
+      <a href="#next-steps">결론·후속 과제</a>
       <a href="#stack">기술 스택</a>
     </nav>
 
@@ -90,71 +92,125 @@
     <section class="detail-section" id="example">
       <h2>예약부터 로봇 대응까지</h2>
         <p>모바일 앱으로 좌석을 예약한 뒤, CCTV가 점유 상태를 확인하고 로봇이 대응하는 과정. 이 영상에서는 카메라와 로봇이 개별적으로 동작하는 것뿐 아니라 예약 상태와 연결되는 흐름을 볼 수 있다.</p>
-      <a class="demo-preview" href="https://www.youtube.com/watch?v=O7ir5ADkGJ0" target="_blank" rel="noopener">
+      <a class="demo-preview" id="jaribot-demo-preview" href="https://www.youtube.com/watch?v=O7ir5ADkGJ0" target="_blank" rel="noopener">
         <img src="system-architecture.png" width="2230" height="1709" alt="좌석 예약 앱과 CCTV, 자리봇의 연결 구조" loading="lazy" decoding="async">
         <span class="demo-preview-body">
           <strong>자리봇 동작 시연</strong>
           <span>4분 57초 · YouTube에서 보기 <span aria-hidden="true">↗</span></span>
         </span>
       </a>
+      <template id="jaribot-inline-demo">
+        <div class="demo-player">
+          <iframe src="https://www.youtube.com/embed/O7ir5ADkGJ0"
+                  title="자리봇 시연 영상" width="960" height="540" loading="lazy"
+                  referrerpolicy="strict-origin-when-cross-origin"
+                  allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
+        </div>
+        <p class="demo-fallback"><a href="https://www.youtube.com/watch?v=O7ir5ADkGJ0" target="_blank" rel="noopener">YouTube 원본 <span aria-hidden="true">↗</span></a></p>
+      </template>
+      <script>
+        // The video plays on GitHub Pages. Local previews keep the direct link.
+        if (window.location.origin === "https://junseong01.github.io") {
+          const preview = document.getElementById("jaribot-demo-preview");
+          const player = document.getElementById("jaribot-inline-demo");
+          preview.replaceWith(player.content.cloneNode(true));
+        }
+      </script>
     </section>
 
-    <section class="detail-section" id="approach">
-      <h2>카메라와 로봇 구현</h2>
+    <section class="detail-section" id="data">
+      <h2>센서 입력과 카메라 보정</h2>
       <div class="detail-case">
-        <h3>예약 기록에 실제 좌석 상태 연결</h3>
-        <p>예약 정보만으로는 사람이 앉아 있는지, 짐만 남았는지 알 수 없었다. 천장 카메라의 광각 왜곡부터 보정한 뒤 YOLOv8n으로 사람·책·가방을 검출했다. Jetson에서 연속으로 처리할 수 있도록 TensorRT FP16으로 변환하고, 점유 상태를 Firebase의 예약 정보와 연결했다.</p>
+        <h3>예약 기록과 좌석의 실제 상태</h3>
+        <p>앱의 예약 정보는 Firebase에서 읽고, 실제 좌석 점유 상태는 고정형 CCTV 영상에서 얻었다. 로봇 주행에는 별도로 천장 마커 영상과 2D LiDAR 거리값을 사용했다. 좌석 영상은 점유 판정에, 마커와 거리값은 로봇의 위치 추정과 장애물 감지에 쓰였다.</p>
+      </div>
+      <div class="detail-case">
+        <h3>광각 카메라 보정</h3>
+        <p>체커보드 사진 20장에서 모서리 좌표를 검출해 카메라 내부 파라미터와 렌즈 왜곡 계수를 구했다. 화면 가장자리에서 테이블과 좌석 경계가 휘어 보이는 것을 줄이기 위해 검출 전에 보정했고, 적용 전후 영상과 재투영 오차를 함께 확인했다.</p>
         <div class="figure-grid">
           <figure>
             <img src="camera-calibration.png" alt="카메라 캘리브레이션 보정 전후 비교" loading="lazy" decoding="async">
-            <figcaption>광각 카메라 왜곡 보정 전후</figcaption>
+            <figcaption>광각 카메라 보정 전(왼쪽)과 보정 후(오른쪽)</figcaption>
           </figure>
           <figure>
-            <img src="yolov8-detection.png" alt="YOLOv8n 객체 탐지 결과" loading="lazy" decoding="async">
-            <figcaption>CCTV에서 사람·책·가방을 검출한 화면</figcaption>
+            <img src="calibration-terminal-output.png" alt="카메라 캘리브레이션 스크립트 실행 결과" loading="lazy" decoding="async">
+            <figcaption>체커보드로 계산한 카메라 행렬과 왜곡 계수</figcaption>
           </figure>
         </div>
-        <p>체커보드 보정 결과와 CCTV 검출 화면을 각각 확인했다. 최종 시연에서는 비어 있음, 짐만 있음, 사람이 앉아 있음이 예약 정보와 연결되는지 확인했다.</p>
+      </div>
+    </section>
+
+    <section class="detail-section" id="approach">
+      <h2>좌석 판정 모델과 로봇 주행</h2>
+      <div class="detail-case">
+        <h3>예약 기록에 실제 좌석 상태 연결</h3>
+        <p>보정한 영상에서 YOLOv8n으로 사람과 책·노트북·가방 등 소지품을 검출했다. 이 검출 결과로 좌석을 사람이 앉아 있는 상태, 짐만 있는 상태, 빈 상태로 구분하고 Firebase의 예약 정보와 대조했다. Jetson에서 모델을 실행할 수 있도록 TensorRT FP16 엔진으로 변환했다.</p>
+        <div class="figure-grid">
+          <figure>
+            <img src="yolov8-detection.png" alt="YOLOv8n 객체 탐지 결과" loading="lazy" decoding="async">
+            <figcaption>CCTV 영상에서 노트북, 책, 휴대폰을 검출한 예시</figcaption>
+          </figure>
+        </div>
+        <p>위 검출 화면에서 좌석에 남은 물건을 확인할 수 있다. 자리봇은 좌석 상태와 예약 기록을 함께 보고 안내하거나 짐을 수거할 조건을 판단했다.</p>
       </div>
       <div class="detail-case">
         <h3>좁은 통로에서 로봇이 좌석까지 가도록</h3>
-        <p>한쪽 바퀴를 멈추고 돌면 모터 편차 때문에 좁은 통로에서 회전 위치가 흔들렸다. 천장의 ArUco 마커와 SolvePnP로 로봇 위치를 추정하고, 양쪽 바퀴를 반대로 구동하는 제자리 회전을 적용했다. 주행 중에는 2D LiDAR로 장애물을 감지하도록 하고, 짐을 들어 올리는 포크암을 설계했다.</p>
+        <p>천장 ArUco 마커의 네 모서리와 보정된 카메라 내부 파라미터를 SolvePnP에 넣어 로봇의 위치와 방향을 추정했다. 한쪽 바퀴를 세워 돌 때는 회전 중심이 움직여 좁은 통로에서 오차가 생겼다. 두 바퀴를 반대 방향으로 구동하는 제자리 회전을 적용했다.</p>
         <div class="figure-grid figure-grid--stack">
           <figure>
             <img src="aruco-marker.png" alt="ArUco Marker 생성 및 인식 결과" loading="lazy" decoding="async">
-            <figcaption>ArUco 마커를 검출해 로봇 위치를 추정하는 화면</figcaption>
+            <figcaption>카메라에서 ArUco 마커를 인식해 위치와 자세를 구한 화면</figcaption>
           </figure>
         </div>
-        <p>마커 인식 화면에서 위치 추정의 입력을 확인할 수 있다. 최종 영상에는 로봇이 좌석으로 이동해 대응하는 과정이 담겨 있다.</p>
+        <p>주행 중에는 2D LiDAR로 진행 방향의 장애물을 감지하도록 했고, 좌석에 남은 짐을 들어 올리는 포크암을 설계했다. 시연 영상에서는 좌석 판정 이후 로봇이 해당 좌석까지 이동하는 과정을 확인할 수 있다.</p>
       </div>
       <details class="detail-demo detail-appendix">
-        <summary>시스템 구성과 캘리브레이션 기록 더 보기</summary>
+        <summary>시스템 구성도와 체커보드 검출 기록</summary>
         <div class="figure-grid">
           <figure>
             <img src="system-architecture.png" alt="자리봇 전체 시스템 구조도" loading="lazy" decoding="async">
-            <figcaption>전체 시스템 구조 - 모바일 앱, Firebase 서버, CCTV, 자리봇(로봇) 간 데이터 흐름</figcaption>
+            <figcaption>좌석 예약 앱, CCTV, 로봇은 Firebase를 통해 상태를 주고받는다.</figcaption>
           </figure>
           <figure>
             <img src="checkerboard-corner-detection.png" alt="체커보드 코너 검출 결과" loading="lazy" decoding="async">
-            <figcaption>체커보드 코너 검출 - 광각 렌즈로 촬영한 왜곡 이미지에서 코너 좌표 추출</figcaption>
-          </figure>
-        </div>
-        <div class="figure-grid">
-          <figure>
-            <img src="calibration-terminal-output.png" alt="카메라 캘리브레이션 스크립트 실행 결과" loading="lazy" decoding="async">
-            <figcaption>캘리브레이션 스크립트 실행 결과 - 카메라 매트릭스·왜곡 계수 산출, 재투영 오차(total error) 0.133</figcaption>
-          </figure>
-          <figure>
-            <img src="tensorrt-export.png" alt="TensorRT 모델 변환 및 엔진 export 로그" loading="lazy" decoding="async">
-            <figcaption>YOLOv8n → ONNX → TensorRT Engine 변환 과정 (yolov8n.engine, 18.9MB)</figcaption>
+            <figcaption>카메라 보정에 사용한 체커보드 모서리 검출</figcaption>
           </figure>
         </div>
       </details>
     </section>
 
     <section class="detail-section" id="results">
-      <h2>팀 성과와 후속 과제</h2>
-        <p>DSC 공유대학 캡스톤디자인 모빌리티 소재부품장비 부문 장려상 수상, 대한전자공학회 학술심포지엄 논문 발표. 좁은 통로에서 작은 자세 오차가 반복해서 누적될 수 있어 LiDAR 기반 SLAM을 후속 검토 항목으로 남겼다.</p>
+      <h2>통합 시연과 검증 결과</h2>
+      <div class="detail-case">
+        <h3>예약부터 로봇 대응까지 통합 시연</h3>
+        <p>최종 시연에서 빈 좌석, 소지품만 남은 좌석, 사람이 앉아 있는 좌석을 구분하고 앱의 예약 상태와 연결되는지 확인했다. 로봇이 마커를 따라 좌석으로 이동해 대응하기까지 앱·CCTV·로봇이 함께 작동하는 흐름을 영상에 담았다.</p>
+      </div>
+      <div class="detail-case">
+        <h3>보정과 엣지 배포 기록</h3>
+        <p>카메라 캘리브레이션 로그의 전체 재투영 오차는 0.133이었다. Jetson 배포용 TensorRT FP16 엔진의 크기는 18.9 MB였다. 좌석 판정 정확도와 주행 성공률은 후속 실험에서 측정할 항목으로 남았다.</p>
+        <div class="figure-grid">
+          <figure>
+            <img src="tensorrt-export.png" alt="TensorRT 모델 변환 및 엔진 export 로그" loading="lazy" decoding="async">
+            <figcaption>Jetson에서 실행할 YOLOv8n 모델을 TensorRT로 변환한 로그</figcaption>
+          </figure>
+        </div>
+      </div>
+      <div class="detail-case">
+        <h3>발표와 수상</h3>
+        <p>DSC 공유대학 캡스톤디자인 모빌리티 소재부품장비 부문에서 장려상을 받았고, 대한전자공학회 학술심포지엄에서 논문을 발표했다.</p>
+      </div>
+    </section>
+
+    <section class="detail-section" id="next-steps">
+      <h2>결론과 후속 과제</h2>
+      <div class="detail-case">
+        <h3>시연에서 확인한 범위</h3>
+        <p>시연 공간에서 예약부터 로봇 이동까지 이어지는 동작을 확인했다. 조명이나 통로 구조가 달라져도 같은 결과가 나오는지는 별도 측정이 필요하다.</p>
+      </div>
+      <div class="detail-case">
+        <h3>좌석 판정과 주행 평가</h3>
+        <p>소지품이 가려지거나 조명이 바뀐 좌석 영상을 따로 모아 상태별 오판과 처리 지연을 측정할 수 있다. 주행은 좁은 통로의 회전 오차와 좌석 도착 성공률을 기록하고, 천장 마커가 잠시 가려지는 구간에서 LiDAR 기반 SLAM의 효과를 비교하는 방향이다.</p>
+      </div>
     </section>
 
     <section class="detail-section" id="stack">

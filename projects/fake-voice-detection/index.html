@@ -51,8 +51,10 @@
     <nav class="detail-contents" aria-label="프로젝트 목차">
       <a href="#overview">배경</a>
       <a href="#contributions">역할</a>
+      <a href="#data">데이터·전처리</a>
       <a href="#approach">구현</a>
       <a href="#results">실험 결과</a>
+      <a href="#next-steps">결론·후속 과제</a>
       <a href="#stack">기술 스택</a>
     </nav>
 
@@ -84,39 +86,64 @@
       <p>국립한밭대학교 정보통신공학과 연구실 AiRLab (총 5명)</p>
     </section>
 
-    <section class="detail-section" id="approach">
-      <h2>데이터 차이를 줄인 방법</h2>
+    <section class="detail-section" id="data">
+      <h2>훈련·평가 데이터 분석과 전처리</h2>
       <div class="detail-case">
-        <h3>훈련 데이터에는 한 사람의 깨끗한 음성이 많았다</h3>
-        <p>평가 데이터에는 두 사람의 음성이나 생활 소음이 섞였고 길이는 5초로 고정돼 있었다. 방음 환경의 단일 음성 위주로 학습하면 실제 평가 환경에서 입력이 달라진다. 무라벨 데이터에서 음성 구간을 제외해 배경 소음을 추출하고, 이를 훈련 음성에 섞었다. 훈련 음성끼리도 합성해 다중 음성 예제를 만들었다.</p>
+        <h3>단일 발화 훈련과 다중 음성 평가의 차이</h3>
+        <p>훈련 데이터는 방음 환경의 단일 발화 위주였다. 길이 분포에서도 합성 음성은 1~2초, 실제 음성은 3~4초에 많이 몰렸다. 평가 데이터는 5초로 고정돼 있고 최대 두 사람의 음성과 생활 소음이 들어갔다. 모델이 발화 길이나 녹음 환경에 치우치지 않도록 두 입력 조건의 차이부터 줄였다.</p>
         <div class="figure-grid">
           <figure>
             <img src="soundproof-env-diff.png" alt="방음 환경 여부 스펙트로그램 비교" loading="lazy" decoding="async">
-            <figcaption>방음과 비방음 조건의 스펙트로그램 차이</figcaption>
+            <figcaption>방음 환경과 일반 환경에서 녹음한 음성 비교</figcaption>
           </figure>
           <figure>
             <img src="noise-extractor.png" alt="Unlabeled noise extractor - noise 제거 전후" loading="lazy" decoding="async">
-            <figcaption>음성 구간을 제외해 배경 소음을 추출한 과정</figcaption>
+            <figcaption>녹음에서 음성 구간을 빼고 남은 배경 소음</figcaption>
           </figure>
         </div>
+        <p>직접 구성한 Noise Extractor는 무라벨 음성에서 VAD로 발화 구간을 찾고, 남은 구간에서 배경 소음을 뽑았다. 이 소음을 훈련 발화에 섞거나 라벨이 붙은 음성 두 개를 겹쳤다. 이 과정으로 약 24만 8천 건의 증강 데이터를 만들었다.</p>
       </div>
       <div class="detail-case">
-        <h3>소리 표현과 입력 길이 고정</h3>
-        <p>Mel-Spectrogram, MFCC, CQT를 비교한 뒤 낮은 주파수 대역의 변화를 보기 위해 CQT를 썼다. 짧은 음성은 반복하고 긴 음성은 일부 구간을 선택하는 pad2D 함수로 입력을 5초에 맞췄다. 팀 모델은 이 입력에서 진짜·가짜 음성의 존재 확률을 추정했다.</p>
+        <h3>5초 길이와 주파수 표현</h3>
+        <p>pad2D로 짧은 샘플은 반복하고 긴 샘플은 일부를 골라 5초에 맞췄다. 같은 음성을 Mel 스펙트로그램, MFCC, CQT로 바꿔 비교했다. 최종 입력에는 낮은 주파수 쪽을 더 세밀하게 볼 수 있는 CQT를 사용했다.</p>
         <div class="figure-grid">
           <figure>
             <img src="cqt-fake-real.png" alt="CQT로 변환한 Fake 음성과 Real 음성 비교" loading="lazy" decoding="async">
-            <figcaption>CQT에서 본 합성 음성과 실제 음성</figcaption>
+            <figcaption>합성 음성과 실제 음성의 CQT 스펙트로그램</figcaption>
           </figure>
           <figure>
             <img src="pad2d.png" alt="pad2D 데이터 증강 예시" loading="lazy" decoding="async">
-            <figcaption>입력 음성을 5초로 맞춘 전처리 예시</figcaption>
+            <figcaption>짧은 음성은 반복하고 긴 음성은 일부만 골라 5초로 맞췄다.</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="detail-section" id="approach">
+      <h2>AST 모델과 학습 구조</h2>
+      <div class="detail-case">
+        <h3>스펙트로그램에서 실제·합성 음성 판정</h3>
+        <p>팀 모델은 CQT의 시간·주파수 영역을 작은 패치로 나눠 Audio Spectrogram Transformer(AST)에 넣었다. Transformer는 서로 떨어진 구간의 특징을 함께 보고, 한 파일에 실제 음성과 합성 음성이 각각 들어 있을 확률을 출력했다. 추론에서는 VAD로 확인한 음성 유무를 모델 예측과 함께 사용했다.</p>
+        <div class="figure-grid">
+          <figure>
+            <img src="ast-architecture.png" alt="AST(Audio Spectrogram Transformer) 모델 구조" loading="lazy" decoding="async">
+            <figcaption>스펙트로그램을 작은 패치로 나눠 AST에 입력하는 구조</figcaption>
           </figure>
         </div>
         <div class="figure-grid figure-grid--stack">
           <figure>
             <img src="model-inference-pipeline.png" alt="추론 파이프라인" loading="lazy" decoding="async">
-            <figcaption>팀 추론 흐름 - 음성 구간 판별과 AST 예측을 결합</figcaption>
+            <figcaption>AST 예측에 구간별 음성 유무를 반영하는 과정</figcaption>
+          </figure>
+        </div>
+      </div>
+      <div class="detail-case">
+        <h3>무라벨 음성을 학습에 포함</h3>
+        <p>기존 모델을 교사로 사용해 무라벨 음성에 Pseudo Label을 붙이고, 원래 라벨이 있는 데이터와 합쳐 학생 모델을 다시 학습했다. 증강에서는 다른 스펙트로그램의 일부를 교체하는 CutMix와 두 입력 및 라벨을 비율에 맞게 섞는 MixUp을 비교했다.</p>
+        <div class="figure-grid">
+          <figure>
+            <img src="model-train-pipeline.png" alt="Teacher-Student 기반 학습 파이프라인" loading="lazy" decoding="async">
+            <figcaption>기존 모델이 붙인 라벨을 원래 훈련 데이터와 합쳐 다시 학습했다.</figcaption>
           </figure>
         </div>
       </div>
@@ -126,11 +153,11 @@
       <h2>증강 실험과 대회 결과</h2>
       <div class="detail-case">
         <h3>같은 기준 실험에서 증강 방법을 비교</h3>
-        <p>Noise Overlay, 다중 음성 합성, CutMix·MixUp과 Pseudo Labeling을 비교했다. 표의 개선 폭은 기준 정확도 93.04%와의 차이다. MixUp에서 96.52%로 가장 높았고, pad2D는 95.42%, Pseudo Labeling은 95.23%였다.</p>
+        <p>기준 정확도 93.04%에서 소음 합성은 94.48%, 두 음성 합성은 94.53%였고, 비교한 방법 중 MixUp이 96.52%로 가장 높았다. pad2D와 Pseudo Labeling은 각각 95.42%, 95.23%였다. 개선 폭은 각 행의 정확도에서 기준 정확도를 뺀 퍼센트포인트(%p)다.</p>
         <table class="result-table" style="margin-top:20px;">
-        <caption>Augmentation 기법별 Accuracy 개선</caption>
+        <caption>증강 방법별 검증 정확도</caption>
         <thead>
-          <tr><th>Augmentation</th><th class="num">Accuracy</th><th class="num">개선폭</th></tr>
+          <tr><th scope="col">비교 방법</th><th scope="col" class="num">정확도</th><th scope="col" class="num">개선 폭(%p)</th></tr>
         </thead>
         <tbody>
           <tr><td>Base</td><td class="num">93.04%</td><td class="num">-</td></tr>
@@ -149,63 +176,65 @@
         <div class="figure-grid figure-grid--stack">
           <figure>
             <img src="dacon-leaderboard.png" alt="DACON 최종 리더보드 - AiRLab 전국 7위" loading="lazy" decoding="async">
-            <figcaption>DACON 리더보드 - Team AiRLab 전국 7위</figcaption>
+            <figcaption>DACON 최종 순위에서 AiRLab 7위</figcaption>
           </figure>
         </div>
       </div>
       <details class="detail-demo detail-appendix">
-        <summary>나머지 데이터·모델 그림과 대회 포스터</summary>
+        <summary>데이터 분포, 증강 실험과 대회 포스터</summary>
         <div class="figure-grid">
           <figure>
             <img src="voice-count-diff.png" alt="샘플 당 음성 개수 차이" loading="lazy" decoding="async">
-            <figcaption>샘플 당 음성 개수 차이 - Train은 1개, Test·Unlabeled는 최대 2개</figcaption>
+            <figcaption>훈련 샘플에는 음성이 하나, 평가·무라벨 샘플에는 최대 두 개까지 들어 있다.</figcaption>
           </figure>
           <figure>
             <img src="length-distribution.png" alt="Train data의 Fake/Real 음성 길이 분포" loading="lazy" decoding="async">
-            <figcaption>Train data의 Fake(빨강)·Real(파랑) 음성 길이 분포 - 0~39초로 다양하며 Fake는 1~2초에, Real은 3~4초에 편중</figcaption>
+            <figcaption>훈련 데이터의 길이 분포. 합성 음성은 1~2초, 실제 음성은 3~4초에 많이 몰렸다.</figcaption>
           </figure>
         </div>
         <div class="figure-grid">
           <figure>
             <img src="audio-transform-compare.png" alt="Mel-Spectrogram, MFCC, CQT 비교" loading="lazy" decoding="async">
-            <figcaption>Audio Transformation 비교 - Mel-Spectrogram / MFCC / CQT 중, 저주파 대역 해상도와 시간·주파수 해상도를 모두 확보하는 CQT를 최종 채택</figcaption>
+            <figcaption>같은 음성을 Mel 스펙트로그램, MFCC, CQT로 변환한 결과</figcaption>
           </figure>
           <figure>
             <img src="dataset-augmentation-tree.png" alt="훈련 데이터셋 구성 다이어그램" loading="lazy" decoding="async">
-            <figcaption>훈련 데이터셋 구성 - Fake/Real 조합 overlay + 추출한 noise overlay (약 248,400개)</figcaption>
-          </figure>
-        </div>
-        <div class="figure-grid">
-          <figure>
-            <img src="ast-architecture.png" alt="AST(Audio Spectrogram Transformer) 모델 구조" loading="lazy" decoding="async">
-            <figcaption>AST 모델 구조 - CQT 스펙트로그램을 패치 단위로 분할해 Transformer Encoder에 입력 (Gong, Chung &amp; Glass, 2021)</figcaption>
-          </figure>
-          <figure>
-            <img src="model-train-pipeline.png" alt="Teacher-Student 기반 학습 파이프라인" loading="lazy" decoding="async">
-            <figcaption>학습 파이프라인 - Train Data로 학습한 Teacher AST가 Unlabeled Data에 Pseudo label을 부여하고, 이를 원본 Train Data에 합쳐 Student AST를 재학습</figcaption>
+            <figcaption>음성을 겹치거나 배경 소음을 섞어 만든 학습 데이터 약 24만 8천 건</figcaption>
           </figure>
         </div>
         <div class="figure-grid">
           <figure>
             <img src="vad-models.png" alt="Voice Active Detector 구성 모델 - Silero, Wav2vec, Wav2vec2" loading="lazy" decoding="async">
-            <figcaption>Voice Active Detector - Silero(VAD)·Wav2vec(STT)·Wav2vec2(STT)로 음성/비음성 구간을 판별해 AST 예측의 오탐을 보정</figcaption>
+            <figcaption>Silero와 Wav2vec 계열 모델로 음성이 없는 구간 확인</figcaption>
           </figure>
           <figure>
             <img src="cutmix-mixup.png" alt="CutMix, MixUp 데이터 증강 예시" loading="lazy" decoding="async">
-            <figcaption>CutMix(좌) / MixUp(우) - CQT로 변환된 음성 2개를 결합</figcaption>
+            <figcaption>스펙트로그램 일부를 바꾼 CutMix(왼쪽)와 두 입력을 섞은 MixUp(오른쪽)</figcaption>
           </figure>
         </div>
         <div class="figure-grid">
           <figure>
             <img src="pseudo-labeled.png" alt="Pseudo Labeling 기반 Semi-supervised Learning 개념도" loading="lazy" decoding="async">
-            <figcaption>Pseudo Labeling - Labeled Data로 학습한 모델이 Unlabeled Data에 라벨을 부여해 학습 데이터에 합류</figcaption>
+            <figcaption>정답이 없는 음성에 모델의 예측을 라벨로 붙이는 과정</figcaption>
           </figure>
           <figure>
             <img src="competition-poster.png" alt="2024 SW중심대학 디지털 경진대회 AI부문 최종 산출물 포스터" loading="lazy" decoding="async">
-            <figcaption>2024 SW중심대학 디지털 경진대회 AI부문 최종 산출물 포스터 (Team AiRLab)</figcaption>
+            <figcaption>2024 SW중심대학 디지털 경진대회 AiRLab 발표 포스터</figcaption>
           </figure>
         </div>
       </details>
+    </section>
+
+    <section class="detail-section" id="next-steps">
+      <h2>결론과 후속 과제</h2>
+      <div class="detail-case">
+        <h3>데이터를 맞췄을 때의 변화</h3>
+        <p>소음과 겹침을 추가하거나 모든 입력 길이를 맞췄을 때 기준 모델보다 내부 비교 정확도가 높았다. 대회 결과까지 확인했지만, 어떤 생성 모델의 음성에서 오탐이나 미탐이 집중되는지는 따로 집계하지 않았다.</p>
+      </div>
+      <div class="detail-case">
+        <h3>처음 보는 화자와 합성 모델 평가</h3>
+        <p>후속 비교에서는 화자와 합성 모델을 기준으로 학습·검증 데이터를 나누고, 무음·배경 소음·두 사람의 발화가 겹치는 구간에서 오류를 따로 집계할 수 있다. Pseudo Label의 신뢰도 기준을 바꿔가며 무라벨 데이터를 얼마나 포함할 때 성능이 안정적인지도 확인할 수 있다.</p>
+      </div>
     </section>
 
     <section class="detail-section" id="stack">

@@ -48,8 +48,10 @@
       <a href="#overview">연구 개요</a>
       <a href="#contributions">역할</a>
       <a href="#example">데모</a>
+      <a href="#data">데이터·전처리</a>
       <a href="#approach">구현</a>
       <a href="#results">실험 결과</a>
+      <a href="#next-steps">결론·후속 과제</a>
       <a href="#stack">기술 스택</a>
     </nav>
 
@@ -128,20 +130,36 @@
       </div>
     </section>
 
+    <section class="detail-section" id="data">
+      <h2>비행 데이터와 카메라 전처리</h2>
+      <div class="detail-case">
+        <h3>비행 영상, 관성 센서, 기준 경로</h3>
+        <p>AirSim에서 하향 카메라 영상과 기준 위치·자세를 기록하고, ROS 2로 들어오는 IMU와 영상의 시각을 맞췄다. 위치 추정에 쓰는 입력은 하향 영상·IMU·정사영상 지도이며, 시뮬레이터가 기록한 기준 위치는 추정값을 평가할 때 사용했다.</p>
+        <p>프레임과 기준 자세가 한 시각씩 어긋나면 이동한 거리까지 위치 오차에 섞인다. 송파 300 m 경로 1에서는 총 11,007장 중 11,006장이 기준 자세와 정확히 같은 타임스탬프를 갖는지 확인했다.</p>
+      </div>
+      <div class="detail-case">
+        <h3>카메라 입력 규격 통일</h3>
+        <p>1,024×1,024 원본에서 중앙의 4∶3 영역을 잘라 640×480으로 변환했다. 가로·세로를 따로 늘려 모양이 바뀌는 것을 피하고, 잘라낸 범위와 축소 비율을 카메라 파라미터에 반영해 픽셀 좌표를 지도 좌표로 옮길 때 같은 기준을 쓰도록 했다.</p>
+      </div>
+    </section>
+
     <section class="detail-section" id="approach">
       <h2>지도 정합과 추적 구현</h2>
       <div class="detail-case">
-        <h3>지도에서 얻은 위치가 다음 갱신까지 이어지도록</h3>
-        <p>카메라 프레임마다 전체 지도를 검색하면 비용이 크고, 프레임 사이 이동량만 누적하면 오차가 쌓인다. 그래서 MFRGN으로 지도 후보를 줄이고 RoMaV2로 기준 위치를 갱신했다. 갱신 사이에는 Lucas-Kanade로 이동량을 추적하고 IMU 기반 기울기를 반영했다.</p>
-        <p>측정값을 나중에 비교하려면 영상과 기준 자세가 같은 순간을 가리켜야 한다. 송파 300 m 경로 1에서 영상 11,007장 중 11,006장이 같은 타임스탬프의 기준 자세에 대응하는 것을 확인했다.</p>
+        <h3>지도 정합으로 절대 위치 갱신</h3>
+        <p>첫 위치를 잡거나 다시 갱신할 때 MFRGN으로 정사영상 타일 후보를 좁혔다. RoMaV2가 선택한 타일과 카메라 영상의 대응점을 찾으면 MAGSAC으로 이상치의 영향을 줄이고 호모그래피를 계산했다. 전체 지도에 정밀 매칭을 반복하는 비용을 줄이면서, 건물 모양이 비슷한 곳에서 잘못 맞은 대응점이 위치에 반영되는 것도 줄이기 위한 구성이다.</p>
       </div>
       <div class="detail-case">
-        <h3>출력이 끊긴 구간부터 원인을 찾아볼 수 있게</h3>
+        <h3>지도 갱신 사이의 움직임 추적</h3>
+        <p>지도에서 위치를 갱신한 뒤 다음 갱신까지는 Lucas-Kanade 광류로 프레임 사이 움직임을 추적하고 IMU에서 얻은 기울기를 반영했다. 상대 이동만 누적할 때 드리프트가 커질 수 있어 기준 지도와 주기적으로 다시 정합하고, 추적 기준을 잃으면 지도 정합을 다시 요청하도록 구성했다.</p>
+      </div>
+      <div class="detail-case">
+        <h3>Gradio에서 미출력과 재개 시점 확인</h3>
         <p>경로가 비어 있는 이유를 확인할 때 영상, 정합 결과, 추정 위치가 서로 다른 화면에 있으면 같은 순간을 찾기 어렵다. Gradio에서 네 화면을 같은 재생 시각에 맞추고, 미출력이나 출력 재개 시점으로 이동할 수 있게 했다.</p>
         <div class="figure-grid figure-grid--stack">
           <figure>
             <img src="aam-gradio-demo.png" width="1462" height="881" loading="lazy" decoding="async" alt="송파 300 m 경로를 재생하는 Gradio 화면. 카메라 영상, 지도 정합, 영상 투영, 기준·추정 경로가 네 패널에 표시된다.">
-            <figcaption>Gradio 진단 화면 - 카메라, 정합, 지도 투영, 기준·추정 경로를 같은 시각에 표시</figcaption>
+            <figcaption>카메라 영상과 정합 결과, 비행 경로를 같은 시각에 재생한 화면</figcaption>
           </figure>
         </div>
       </div>
@@ -155,11 +173,11 @@
         <div class="figure-grid figure-grid--stack">
           <figure>
             <img src="aam-reference-estimated-trajectory.jpg" width="960" height="590" loading="lazy" decoding="async" alt="송파 300 m 경로 1의 항공 지도 위에 파란 기준 경로와 붉은 추정 경로가 겹쳐 있다.">
-            <figcaption>송파 300 m 경로 1 - 파란색은 기준 경로, 붉은색은 추정 경로</figcaption>
+            <figcaption>송파 300 m 경로 1의 비행 궤적. 파란색은 기준 경로, 붉은색은 추정 경로</figcaption>
           </figure>
         </div>
         <table class="result-table">
-        <caption>11월 11일 최종 발표 · 시뮬레이션 채택 실행</caption>
+        <caption>지역과 고도에 따른 위치 추정 결과</caption>
         <thead>
           <tr><th scope="col">평가 경로</th><th scope="col" class="num">위치 출력률</th><th scope="col" class="num">수평 RMSE</th></tr>
         </thead>
@@ -169,11 +187,23 @@
           <tr><th scope="row">신성동 600 m, 경로 1</th><td class="num">98.98%</td><td class="num">5.63 m</td></tr>
         </tbody>
       </table>
-        <p>송파의 출력률 99.41%는 135,482개 입력 프레임을 합산한 값이며, 수평 RMSE 3.06 m는 6개 경로의 평균이다. 위 그림은 그중 한 경로의 비교다.</p>
+        <p>송파의 출력률 99.41%는 135,482개 입력 프레임을 합산한 값이고, 수평 RMSE 3.06 m는 6개 경로의 평균이다. 신성동에서는 300 m에서 600 m로 올라갈 때 해당 경로의 RMSE가 5.07 m에서 5.63 m로 커졌다. 출력 비율이 모두 98%를 넘더라도, 출력된 위치의 오차는 장소와 고도에 따라 달랐다.</p>
       </div>
       <div class="detail-case">
         <h3>프레임 사이 이동량이 커지면 어디서 한계가 생기는가</h3>
-        <p>12월에는 일부 프레임을 건너뛰어 이동량을 늘렸다. 시험한 경로에서 고도 300 m는 등가 속도 80 m/s, 600 m는 20 m/s까지 안정적으로 추적했다. 그 이상에서는 검색할 지도 영역이 커져 재정합이 어려워졌다. 실제 고속 비행의 모션 블러와 롤링 셔터는 후속 검증 범위다.</p>
+        <p>12월에는 일부 프레임을 건너뛰어 프레임 사이 이동량을 키웠다. 시험한 경로에서 300 m는 등가 속도 80 m/s, 600 m는 20 m/s까지 안정적으로 추적했다. 그 이상에서는 재정합에 필요한 지도 영역이 커지면서 추적이 어려워지는 구간이 나타났다.</p>
+      </div>
+    </section>
+
+    <section class="detail-section" id="next-steps">
+      <h2>결론과 후속 과제</h2>
+      <div class="detail-case">
+        <h3>시뮬레이터에서 확인한 결과</h3>
+        <p>지도 정합과 영상 추적을 함께 쓰는 구조로 두 지역 모두 대부분의 프레임에서 위치를 출력했다. 다만 지도와 다시 맞추기 어려운 구간에서는 출력이 끊길 수 있어, 오차 평균과 함께 미출력 구간과 복구 시점을 봐야 한다.</p>
+      </div>
+      <div class="detail-case">
+        <h3>실제 비행에서 확인할 조건</h3>
+        <p>등가 속도 실험은 프레임 간 이동량을 바꾼 시험이다. 후속 비행에서는 모션 블러와 롤링 셔터가 있는 영상을 수집하고, 구간별 위치 오차·미출력 길이·재정합까지 걸린 시간을 함께 기록할 필요가 있다.</p>
       </div>
     </section>
 

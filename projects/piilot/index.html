@@ -53,8 +53,10 @@
       <a href="#overview">배경</a>
       <a href="#contributions">역할</a>
       <a href="#example">데모</a>
+      <a href="#data">데이터·전처리</a>
       <a href="#approach">구현과 검증</a>
-      <a href="#results">팀 성과</a>
+      <a href="#results">검증 결과</a>
+      <a href="#next-steps">결론·후속 과제</a>
       <a href="#stack">기술 스택</a>
     </nav>
 
@@ -96,55 +98,64 @@
       <p class="demo-fallback"><a href="https://www.youtube.com/watch?v=rebB7MbDZWM" target="_blank" rel="noopener">YouTube 원본 <span aria-hidden="true">↗</span></a></p>
     </section>
 
-    <section class="detail-section" id="approach">
-      <h2>담당 구현과 확인 방법</h2>
+    <section class="detail-section" id="data">
+      <h2>학습 데이터 구성과 전처리</h2>
       <div class="detail-case">
-        <h3>학습 데이터가 일부 유형에 쏠리는 문제</h3>
-        <p>모델이 이름이나 주소 같은 비정형 개인정보도 찾으려면 문맥이 있는 예문이 필요했다. 별도 학습 없는 초기 평가에서 F1은 0.0021이었다. 8종 개인정보를 BIO 형식으로 태깅한 합성 데이터를 만들고, 적게 생성된 유형의 가중치를 높여 학습 데이터를 보완했다.</p>
+        <h3>문장 속 개인정보에 태그 붙이기</h3>
+        <p>개인정보가 들어 있는 실제 기업 문서를 학습용으로 쓰기 어려워, 이름·주소·계좌번호·이메일 등 8가지 개인정보가 들어간 예문 8,500개를 합성했다. 각 개인정보의 시작 토큰에는 B, 이어지는 토큰에는 I, 나머지 토큰에는 O를 붙여 모델이 이름이나 주소의 끝까지 찾아낼 수 있도록 했다.</p>
         <div class="figure-grid">
           <figure>
             <img src="dataset-imbalance.png" alt="데이터셋 불균형 해결 - 동적 가중치 알고리즘" loading="lazy" decoding="async">
-            <figcaption>클래스별 생성량을 조정한 결과</figcaption>
+            <figcaption>생성 가중치를 조정한 뒤 개인정보 유형별 예문 수</figcaption>
           </figure>
           <figure>
             <img src="dataset-bio-tagging.png" alt="BIO 태깅 전처리 예시" loading="lazy" decoding="async">
-            <figcaption>문장에서 개인정보 구간을 표시한 BIO 태깅 예시</figcaption>
+            <figcaption>문장 속 개인정보 구간에 붙인 BIO 태그</figcaption>
           </figure>
         </div>
+        <p>생성 결과는 유형마다 예문이 얼마나 생겼는지 다시 집계했다. 표본이 적은 유형의 생성 가중치를 높여, 등장 빈도가 낮은 개인정보도 학습에서 반복해서 볼 수 있게 했다.</p>
       </div>
       <div class="detail-case">
-        <h3>문서와 이미지에서 개인정보가 나타나는 방식이 다르다</h3>
-        <p>정규식으로 번호처럼 형식이 정해진 값을 찾고, KoELECTRA NER로 이름·주소처럼 문맥이 필요한 구간을 찾아 두 결과를 합쳤다. 이미지에서는 얼굴 탐지와 OCR로 마스킹할 좌표를 구했다. 문장 단위 미탐을 줄이기 위해 텍스트 모델 검증에서는 Recall을 중심으로 확인했다.</p>
+        <h3>입력 종류에 맞춘 전처리</h3>
+        <p>문서는 추출한 텍스트에서 개인정보 구간을 찾고, 이미지는 OCR이 돌려준 좌표와 얼굴 검출 상자를 보존했다. DB 필드에서는 숫자열의 길이와 구분자, 은행 코드 같은 단서를 뽑았다. 같은 개인정보라도 파일 속 위치를 가려야 하는 경우와 DB 필드의 유형을 분류해야 하는 경우가 달랐다.</p>
+      </div>
+    </section>
+
+    <section class="detail-section" id="approach">
+      <h2>개인정보 탐지 모델과 서비스 구현</h2>
+      <div class="detail-case">
+        <h3>문서 구간과 이미지 좌표 마스킹</h3>
+        <p>문서에서 전화번호처럼 형식이 일정한 값은 정규식으로, 이름이나 주소처럼 문맥을 읽어야 하는 부분은 KoELECTRA-base-v3 기반 NER로 찾았다. 두 검출 결과를 합쳐 마스킹할 구간을 정했다. 이미지는 YOLOv12n-face와 EasyOCR로 얼굴 상자와 텍스트 좌표를 구하고 검출된 영역에 마스킹을 적용했다.</p>
         <div class="figure-grid">
           <figure>
             <img src="ai-masking-before.png" alt="마스킹 전 - 파일 선택 화면" loading="lazy" decoding="async">
-            <figcaption>마스킹 전 - 이미지 파일 선택</figcaption>
+            <figcaption>마스킹할 이미지 선택 화면</figcaption>
           </figure>
           <figure>
             <img src="ai-masking-after.png" alt="마스킹 후 - 얼굴 비식별화 결과" loading="lazy" decoding="async">
-            <figcaption>마스킹 후 - 검출한 얼굴 영역에 블러 적용</figcaption>
+            <figcaption>선택한 이미지에서 얼굴을 가린 결과</figcaption>
           </figure>
         </div>
-        <p>NER 파인튜닝 평가에서 Recall 96.3%, F2 86.1%를 기록했다. 이미지 전후 화면은 마스킹이 적용되는 위치를 보여주는 시연이다.</p>
+        <p>시연에서는 같은 이미지의 선택 화면과 결과 화면을 비교해 얼굴 검출 좌표가 실제로 가려지는 위치와 맞는지 확인했다.</p>
       </div>
       <div class="detail-case">
         <h3>숫자열에서 계좌번호와 일반 값 구별</h3>
-        <p>DB 레코드에는 계좌번호처럼 보이는 일반 숫자열도 있다. 가장 혼동이 컸던 계좌번호를 첫 단계에서 구분하고, 두 번째 단계에서 다른 개인정보 유형과 비개인정보를 분류하는 XGBoost 모델을 구축했다. 은행 코드와 계좌 길이처럼 해당 값의 특성을 반영했다.</p>
+        <p>DB에는 계좌번호와 길이가 비슷한 일반 숫자열도 있다. 첫 번째 XGBoost 모델에서 계좌번호를 먼저 가려내고, 나머지는 두 번째 모델에서 다른 개인정보 유형과 비개인정보로 분류했다. 첫 단계는 계좌 길이와 은행 코드처럼 계좌 후보 구분에 필요한 특징에 집중했다.</p>
         <div class="figure-grid figure-grid--stack">
           <figure>
             <img src="record-encryption-flow.png" alt="레코드 암호화 여부 판별 흐름" loading="lazy" decoding="async">
-            <figcaption>계좌번호 여부를 먼저 가르고 나머지 유형을 세분화한 판별 흐름</figcaption>
+            <figcaption>계좌번호 후보를 먼저 분리한 뒤 나머지 유형을 분류하는 흐름</figcaption>
           </figure>
         </div>
-        <p>평가한 89건 중 84건을 맞혀 정확도 94.4%를 기록했다.</p>
+        <p>이 분류 결과를 DB 점검 흐름에 연결해 운영자가 컬럼에 있는 개인정보 유형과 암호화 여부를 확인할 수 있도록 했다.</p>
       </div>
       <div class="detail-case">
         <h3>스캔 결과를 확인하는 API</h3>
-        <p>검출 결과가 있어도 운영자가 어떤 파일에서 무엇이 나왔는지 찾지 못하면 조치가 어렵다. 파일 개인정보 목록 API와 개인 알림 API를 담당했다. 시연에서는 파일별 검출 내역과 마스킹 상태가 목록에 표시되는 흐름을 확인했다.</p>
+        <p>파일 개인정보 목록 API와 개인 알림 API를 구현했다. 파일 목록에서는 어느 파일에서 어떤 유형이 검출됐고 마스킹이 적용됐는지 확인할 수 있다. 아래 화면에서 모델의 검출 결과가 저장된 뒤 파일 단위로 조회되는 흐름을 확인했다.</p>
         <div class="figure-grid figure-grid--stack">
           <figure>
             <img src="file-pii-list.png" alt="파일 개인정보 목록" loading="lazy" decoding="async">
-            <figcaption>파일별 개인정보 검출 내역과 마스킹 상태</figcaption>
+            <figcaption>파일마다 검출된 개인정보와 마스킹 여부를 볼 수 있는 화면</figcaption>
           </figure>
         </div>
       </div>
@@ -153,75 +164,103 @@
         <div class="figure-grid">
           <figure>
             <img src="login.png" alt="PIILOT 로그인 화면" loading="lazy" decoding="async">
-            <figcaption>PIILOT 서비스 로그인 화면 - "개인정보 유출을 사전에 방지하고 탐지하는 AI 기반 파일럿 관제 플랫폼"</figcaption>
+            <figcaption>PIILOT 로그인 화면</figcaption>
           </figure>
           <figure>
             <img src="dashboard.png" alt="PIILOT 대시보드" loading="lazy" decoding="async">
-            <figcaption>대시보드 - DB·파일 서버 암호화 추세, 개인정보 유형 분포, 이슈 목록 실시간 모니터링</figcaption>
+            <figcaption>DB와 파일 서버의 개인정보 현황을 모아 보는 대시보드</figcaption>
           </figure>
         </div>
         <div class="figure-grid">
           <figure>
             <img src="db-pii-list.png" alt="DB 개인정보 목록" loading="lazy" decoding="async">
-            <figcaption>DB 개인정보 목록 - 컬럼별 PII 유형, 암호화 여부, 위험도 조회</figcaption>
+            <figcaption>DB 컬럼별 개인정보 유형과 암호화 여부를 확인하는 화면</figcaption>
           </figure>
           <figure>
             <img src="law-search.png" alt="법령/내규 검색 화면" loading="lazy" decoding="async">
-            <figcaption>법령/내규 검색 - 자연어 질의에 대해 근거 법령·내부 규정 문서를 함께 제시하는 RAG 검색</figcaption>
+            <figcaption>질문에 답하면서 참고한 법령과 사내 규정을 함께 보여준다.</figcaption>
           </figure>
         </div>
         <div class="figure-grid">
           <figure>
             <img src="system-architecture.png" alt="PIILOT AWS 시스템 아키텍처" loading="lazy" decoding="async">
-            <figcaption>AWS 3-AZ 아키텍처 - Public/Private Subnet 분리, Web/AI Server 이중화, PostgreSQL Master-Standby 복제, GitHub Actions CI/CD</figcaption>
+            <figcaption>웹·AI 서버와 PostgreSQL을 분리한 AWS 배포 구성</figcaption>
           </figure>
           <figure>
             <img src="ai-core.png" alt="PIILOT AI 모델 구성도" loading="lazy" decoding="async">
-            <figcaption>AI Core - Vision / Machine Learning / LLM & Search / Audio & NLP 4개 축으로 구성된 AI 모델 스택</figcaption>
+            <figcaption>텍스트, 이미지, 음성 등 입력 유형에 따라 사용하는 모델 구성</figcaption>
           </figure>
         </div>
         <div class="figure-grid">
           <figure>
             <img src="dataset-zero-shot.png" alt="Zero-Shot PII NER 평가 결과" loading="lazy" decoding="async">
-            <figcaption>Zero-Shot 평가 - 사전 학습 모델의 PII 식별 F1-Score 0.0021, 사실상 식별 불가능한 수준을 확인하고 Fine-Tuning으로 전환</figcaption>
+            <figcaption>추가 학습 전 개인정보 탐지 모델의 초기 평가</figcaption>
           </figure>
           <figure>
             <img src="masking-text-pipeline.png" alt="텍스트 개인정보 마스킹 파이프라인" loading="lazy" decoding="async">
-            <figcaption>텍스트 마스킹 파이프라인 - 8,500건 BIO 태깅 데이터셋으로 KoELECTRA NER Fine-Tuning</figcaption>
+            <figcaption>정규식과 KoELECTRA로 문서에서 마스킹할 구간을 찾는다.</figcaption>
           </figure>
         </div>
         <div class="figure-grid">
           <figure>
             <img src="masking-image-pipeline.png" alt="이미지 개인정보 마스킹 파이프라인" loading="lazy" decoding="async">
-            <figcaption>이미지 마스킹 - YOLOv12n-face(mAP 0.89) + EasyOCR 좌표 기반 블러 처리</figcaption>
+            <figcaption>얼굴 검출과 OCR로 이미지에서 가릴 위치를 찾는다.</figcaption>
           </figure>
           <figure>
             <img src="masking-audio-pipeline.png" alt="음성 개인정보 마스킹 파이프라인" loading="lazy" decoding="async">
-            <figcaption>음성 마스킹 - faster-whisper STT(4배 가속) + NER 타임스탬프 기반 구간 마스킹</figcaption>
+            <figcaption>개인정보가 나온 발화 시점을 찾아 해당 구간에 마스킹 음을 넣는다.</figcaption>
           </figure>
         </div>
         <div class="figure-grid">
           <figure>
             <img src="kalman-filter-tracking.png" alt="Kalman Filter 기반 영상 객체 추적" loading="lazy" decoding="async">
-            <figcaption>Kalman Filter 트래킹 - IoU 매칭(신규 탐지 ≥0.45, 트래킹 유지 ≥0.25)과 최대 30프레임 트랙 유지로 가려짐 구간에서도 마스킹 연속성 확보</figcaption>
+            <figcaption>프레임 사이에서 얼굴 위치를 이어 마스킹이 끊기는 구간을 줄인다.</figcaption>
           </figure>
           <figure>
             <img src="finetune-test-result.png" alt="NER Fine-Tuning 테스트 결과" loading="lazy" decoding="async">
-            <figcaption>Fine-Tuning 테스트 결과 - Recall 96.3%, F2 Score 86.1% (개인정보 미탐을 줄이기 위해 Recall을 우선 지표로 사용)</figcaption>
+            <figcaption>텍스트 탐지 모델의 추가 학습 결과. Recall 96.3%, F2 86.1%</figcaption>
           </figure>
         </div>
         <div class="figure-grid figure-grid--stack">
           <figure>
             <img src="xgboost-encryption-model.png" alt="XGBoost 암호화 판별 모델 고도화" loading="lazy" decoding="async">
-            <figcaption>일반 XGBoost 대비 도메인 특징 추가·혼동 케이스 학습 강화·2단계 분류 아키텍처 적용 - 최종 정확도 94.4%(84/89)</figcaption>
+            <figcaption>2단계 XGBoost는 검증 데이터 89건 중 84건을 맞혔다.</figcaption>
           </figure>
         </div>
       </details>
     </section>
 
     <section class="detail-section" id="results">
-      <h2>팀 성과</h2>
-        <p>팀 프로젝트는 KT AIVLE School 8기 AI 트랙 빅프로젝트 대상(1위)을 수상했다. 팀 차원의 성능 측정에서는 증분 스캔으로 DB 재스캔 시간이 약 93% 줄었고, 저장 API의 영상 사례는 Redis 캐시 적용 후 214,892 ms에서 89 ms로 줄었다.</p>
+      <h2>모델 평가와 서비스 성능</h2>
+      <div class="detail-case">
+        <h3>텍스트 검출과 DB 필드 분류</h3>
+        <p>별도 학습 없이 진행한 초기 텍스트 검출에서 F1은 0.0021이었다. 파인튜닝 결과는 미탐을 더 크게 보는 Recall과 F2로 확인했다. DB 필드 분류는 별도의 89건에서 정답 유형을 맞힌 개수로 계산했다.</p>
+        <table class="result-table">
+          <caption>텍스트 검출과 DB 필드 분류 평가</caption>
+          <thead><tr><th scope="col">평가</th><th scope="col" class="num">결과</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">텍스트 NER</th><td class="num">Recall 96.3%, F2 86.1%</td></tr>
+            <tr><th scope="row">DB 필드 분류</th><td class="num">84/89건 (94.4%)</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="detail-case">
+        <h3>반복 스캔과 마스킹 파일 응답</h3>
+        <p>팀 측정에서 직전 스캔 이후 바뀐 데이터를 대상으로 증분 스캔을 적용했을 때 DB 재스캔 시간이 약 93% 줄었다. 영상 마스킹 결과를 조회한 한 사례에서는 Redis 캐시 적용 후 응답 시간이 214,892 ms에서 89 ms로 줄었다. 두 측정은 재스캔과 처리 결과 재조회 동작을 각각 비교한 값이다.</p>
+        <p>KT AIVLE School 8기 빅프로젝트 AI 트랙 대상(1위)을 수상했다.</p>
+      </div>
+    </section>
+
+    <section class="detail-section" id="next-steps">
+      <h2>결론과 후속 과제</h2>
+      <div class="detail-case">
+        <h3>검출 결과를 실제 조치로 연결</h3>
+        <p>시연에서 문서와 이미지의 개인정보를 찾아 가린 뒤, 운영 화면에서 파일별 처리 상태까지 확인했다. 평가에 쓰인 합성 문장과 DB 검증 건수만으로는 실제 문서의 서식이나 화질이 바뀔 때 얼마나 놓치는지 판단하기 어렵다.</p>
+      </div>
+      <div class="detail-case">
+        <h3>기업 문서 유형별 미탐 확인</h3>
+        <p>후속 테스트에서는 비식별화된 내부 문서를 서식·개인정보 유형별로 나누고 미탐과 과도한 마스킹을 함께 기록할 수 있다. OCR이 텍스트를 놓친 사례와 NER가 잘못 분류한 사례를 나눠 보면 어느 단계를 먼저 보완해야 할지 판단하기 쉽다.</p>
+      </div>
     </section>
 
     <section class="detail-section" id="stack">

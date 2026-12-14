@@ -1067,13 +1067,12 @@ footer a:hover { color: var(--ink); }
 }
 
 .result-table caption {
-  font-family: var(--mono);
-  font-size: 10.5px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--muted);
-  text-align: left;
   margin-bottom: 8px;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.5;
+  text-align: left;
 }
 
 .result-table th,
@@ -1129,9 +1128,10 @@ footer a:hover { color: var(--ink); }
 
 .figure-grid figcaption {
   margin-top: 7px;
-  color: var(--muted);
-  font-size: 0.82em;
-  text-align: center;
+  color: var(--ink-soft);
+  font-size: 12.5px;
+  line-height: 1.55;
+  text-align: left;
 }
 
 @media (max-width: 640px) {
