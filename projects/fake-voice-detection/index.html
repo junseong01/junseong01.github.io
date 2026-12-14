@@ -44,159 +44,90 @@
       <h1 class="detail-title">생성 AI의 가짜 음성 검출 및 탐지</h1>
 
       <p class="detail-subtitle">
-        생성 AI 기술로 합성된 가짜(Fake) 음성을 실제(Real) 음성과 구별하는
-        분류 모델 개발. Noise Overlay, Pseudo Labeling 등 다양한 기법으로
-        제한된 데이터 환경에서 성능을 극대화하였다.
+        여러 화자와 배경 소음이 섞인 음성에서 실제 음성과 합성 음성을 구별하는 분류 모델
       </p>
     </header>
 
-    <!-- ============= OVERVIEW ============= -->
-    <section class="detail-section">
-      <h3>Overview</h3>
-      <p>
-        최근 생성 AI 기술의 발전으로 가짜 음성 합성이 점점 정교해지고 있다.
-        가짜 음성을 통해 유명인의 음성을 모방하거나 중요 인사의 발언을 조작할 수 있어
-        개인 및 기업의 명예 실추, 금전적 피해, 사회적 혼란 등 다양한 문제를 야기할 수 있다.
-      </p>
-      <p>
-        본 프로젝트는 DACON에서 주최한 SW중심대학 디지털 경진대회(2024)의
-        「SW와 생성 AI의 만남 - 생성 AI의 가짜(Fake) 음성 검출 및 탐지」 대회 참가 프로젝트로,
-        제한된 데이터 환경에서 Noise Overlay, Pseudo Labeling 등 다양한 기법을 적용하여
-        전국 7위(후원기업상)를 달성하였다.
-      </p>
+    <nav class="detail-contents" aria-label="프로젝트 목차">
+      <a href="#overview">배경</a>
+      <a href="#contributions">역할</a>
+      <a href="#approach">구현</a>
+      <a href="#results">실험 결과</a>
+      <a href="#stack">기술 스택</a>
+    </nav>
+
+    <section class="detail-section" id="overview">
+      <h2>프로젝트 배경</h2>
+      <p>2024 SW중심대학 디지털 경진대회에서 실제 음성과 생성 AI가 합성한 음성을 구별하는 과제에 참가했다. 훈련 데이터는 주로 방음 환경에서 녹음한 단일 음성이었지만, 평가 데이터에는 두 사람의 음성이나 배경 소음이 섞일 수 있었다.</p>
+      <h3>접근 방향</h3>
+      <p>평가 환경과 비슷한 입력을 만들기 위해 배경 소음과 음성을 합성하고, 길이를 통일한 뒤 입력 표현과 증강 방법을 비교했다.</p>
     </section>
 
-    <!-- ============= DATA ANALYSIS ============= -->
-    <section class="detail-section">
-      <h3>데이터 분석 (Data Analysis)</h3>
-      <ul>
-        <li><strong>음성 개수 불일치</strong> - Train Data: 1개의 음성만 존재 / Test·Unlabeled Data: 샘플당 최대 2개의 음성</li>
-        <li><strong>방음 환경 차이</strong> - Train Data: 방음 환경에서 녹음된 음성만 존재 / Test·Unlabeled Data: 방음·비방음 환경 모두 존재</li>
-        <li><strong>음성 길이 불균형</strong> - Train Data: 0~39초의 다양한 길이, Fake/Real 분포 차이 / Test Data: 음성 길이 5초로 고정</li>
-        <li><strong>인사이트</strong> - Train/Test 간 구조적 불일치로 단순 학습 시 AI 예측 성능 저하 예상 → 전처리 필수</li>
-      </ul>
-
-      <div class="figure-grid" style="margin-top:16px;">
-        <figure>
-          <img src="voice-count-diff.png" alt="샘플 당 음성 개수 차이">
-          <figcaption>샘플 당 음성 개수 차이 - Train은 1개, Test·Unlabeled는 최대 2개</figcaption>
-        </figure>
-        <figure>
-          <img src="soundproof-env-diff.png" alt="방음 환경 여부 스펙트로그램 비교">
-          <figcaption>방음 환경 여부 - Train은 방음 환경만 존재, Test·Unlabeled는 방음·비방음 혼재</figcaption>
-        </figure>
-      </div>
-
-      <figure style="margin: 20px 0 4px;">
-        <img src="length-distribution.png" alt="Train data의 Fake/Real 음성 길이 분포"
-             style="width:100%; border-radius:10px; border:1px solid var(--border); display:block;">
-        <figcaption style="margin-top:8px; color:var(--muted); font-size:0.86em; text-align:center;">
-          Train data의 Fake(빨강)·Real(파랑) 음성 길이 분포 - 0~39초로 다양하며 Fake는 1~2초에, Real은 3~4초에 편중
-        </figcaption>
-      </figure>
+    <section class="detail-section" id="contributions">
+      <h2>담당 역할과 기여</h2>
+      <p class="detail-role">팀원 · 데이터 분석·전처리 및 증강 실험</p>
+      <dl class="detail-contributions">
+        <div>
+          <dt>데이터 분석</dt>
+          <dd>훈련·평가 데이터의 음성 수와 녹음 환경 비교, Mel-Spectrogram·MFCC·CQT 입력 비교</dd>
+        </div>
+        <div>
+          <dt>데이터 파이프라인</dt>
+          <dd>Noise Extractor와 소음·다중 음성 합성 구성, 입력 길이를 맞추는 pad2D 함수 설계</dd>
+        </div>
+        <div>
+          <dt>학습 실험</dt>
+          <dd>CutMix·MixUp 증강 비교, 라벨이 없는 음성에 Pseudo Labeling 적용</dd>
+        </div>
+      </dl>
+      <h3>팀 구성</h3>
+      <p>국립한밭대학교 정보통신공학과 연구실 AiRLab (총 5명)</p>
     </section>
 
-    <!-- ============= APPROACH ============= -->
-    <section class="detail-section">
-      <h3>Approach</h3>
-
-      <h3 style="font-size:15px; margin-top:20px; margin-bottom:8px;">데이터 분석 및 전처리</h3>
-      <ul>
-        <li>Train data 구조적 문제점 3가지 분석 (음성 개수 불일치, 길이 imbalance, 방음 환경 차이)</li>
-        <li>Audio Transformation 비교 분석 (Mel-Spectrogram, MFCC, CQT) - Fake/Real 판별 핵심인 Formant가 존재하는 저주파 대역에서 높은 해상도를 보이고, 시간 해상도를 유지한 채 주파수 변화를 분석할 수 있는 CQT를 최종 채택</li>
-        <li>Noise Extractor 설계 - Unlabeled data에서 Voice Active Detector로 음성 구간을 제거해 순수 배경 소음(noise)만 추출</li>
-        <li>추출한 noise를 Train data에 overlay하여 비방음 환경을 재현하고, Train data끼리 overlay하여 2인 음성 데이터를 생성하는 등 음성 개수·환경을 고려한 조합 오디오 증강으로 Train Dataset(약 248,400개) 구성</li>
-      </ul>
-
-      <figure style="margin: 16px 0 4px;">
-        <img src="audio-transform-compare.png" alt="Mel-Spectrogram, MFCC, CQT 비교"
-             style="width:100%; border-radius:10px; border:1px solid var(--border); display:block;">
-        <figcaption style="margin-top:8px; color:var(--muted); font-size:0.86em; text-align:center;">
-          Audio Transformation 비교 - Mel-Spectrogram / MFCC / CQT 중, 저주파 대역 해상도와 시간·주파수 해상도를 모두 확보하는 CQT를 최종 채택
-        </figcaption>
-      </figure>
-
-      <figure style="margin: 20px 0 4px;">
-        <img src="cqt-fake-real.png" alt="CQT로 변환한 Fake 음성과 Real 음성 비교"
-             style="width:100%; border-radius:10px; border:1px solid var(--border); display:block;">
-        <figcaption style="margin-top:8px; color:var(--muted); font-size:0.86em; text-align:center;">
-          CQT로 변환한 Fake(좌)·Real(우) 음성 - Formant가 분포하는 저주파 대역에서 Fake/Real 간 패턴 차이가 뚜렷하게 드러남
-        </figcaption>
-      </figure>
-
-      <div class="figure-grid" style="margin-top:16px;">
-        <figure>
-          <img src="noise-extractor.png" alt="Unlabeled noise extractor - noise 제거 전후">
-          <figcaption>Noise Extractor - Unlabeled data에서 음성 구간을 제거해 순수 배경 소음만 추출</figcaption>
-        </figure>
-        <figure>
-          <img src="dataset-augmentation-tree.png" alt="훈련 데이터셋 구성 다이어그램">
-          <figcaption>훈련 데이터셋 구성 - Fake/Real 조합 overlay + 추출한 noise overlay (약 248,400개)</figcaption>
-        </figure>
+    <section class="detail-section" id="approach">
+      <h2>데이터 차이를 줄인 방법</h2>
+      <div class="detail-case">
+        <h3>훈련 데이터에는 한 사람의 깨끗한 음성이 많았다</h3>
+        <p>평가 데이터에는 두 사람의 음성이나 생활 소음이 섞였고 길이는 5초로 고정돼 있었다. 방음 환경의 단일 음성 위주로 학습하면 실제 평가 환경에서 입력이 달라진다. 무라벨 데이터에서 음성 구간을 제외해 배경 소음을 추출하고, 이를 훈련 음성에 섞었다. 훈련 음성끼리도 합성해 다중 음성 예제를 만들었다.</p>
+        <div class="figure-grid">
+          <figure>
+            <img src="soundproof-env-diff.png" alt="방음 환경 여부 스펙트로그램 비교" loading="lazy" decoding="async">
+            <figcaption>방음과 비방음 조건의 스펙트로그램 차이</figcaption>
+          </figure>
+          <figure>
+            <img src="noise-extractor.png" alt="Unlabeled noise extractor - noise 제거 전후" loading="lazy" decoding="async">
+            <figcaption>음성 구간을 제외해 배경 소음을 추출한 과정</figcaption>
+          </figure>
+        </div>
       </div>
-
-      <h3 style="font-size:15px; margin-top:28px; margin-bottom:8px;">AI 모델링</h3>
-      <ul>
-        <li><strong>AST(Audio Spectrogram Transformer) 채택</strong> - 기존 스펙트로그램 대신 CQT를 입력으로 사용하는 Transformer 기반 모델. 대규모 비지도 데이터로 사전 학습되었으며 self-attention 메커니즘으로 음성 신호의 문맥적 정보를 효과적으로 학습 (Gong et al., 2021)</li>
-        <li><strong>Teacher-Student 기반 Pseudo Labeling</strong> - Train Data로 학습한 Teacher AST가 Unlabeled Data에 대한 예측을 생성하고, 이를 Pseudo-labeled Data로 삼아 원본 Train Data에 합쳐 재학습</li>
-        <li>pad2D 함수 설계 - 5초 미만 음성은 반복(loop)으로, 5초 초과 음성은 Random Select로 길이를 5초로 통일하여 입력 안정화</li>
-        <li>CutMix/MixUp 실험 참여 및 성능 비교 분석 - 음성의 연속적 특성상 CutMix보다 MixUp이 더 효과적임을 확인</li>
-        <li>Pseudo Labeling 기반 Semi-supervised Learning 적용 - Test Data와 유사한 Unlabeled Data를 학습에 참여시켜 모델의 일반화 성능 개선</li>
-        <li><strong>추론 파이프라인</strong> - Trained AST의 예측 결과와, Wav2vec2(STT)·Silero(VAD)로 구성한 Voice Active Detector의 비음성(Non-speech) 판별 결과를 OR 연산으로 결합해 최종 출력을 산출</li>
-      </ul>
-
-      <figure style="margin: 20px 0 4px;">
-        <img src="ast-architecture.png" alt="AST(Audio Spectrogram Transformer) 모델 구조"
-             style="width:100%; max-width:560px; border-radius:10px; border:1px solid var(--border); display:block; margin:0 auto; background:#fff;">
-        <figcaption style="margin-top:8px; color:var(--muted); font-size:0.86em; text-align:center;">
-          AST 모델 구조 - CQT 스펙트로그램을 패치 단위로 분할해 Transformer Encoder에 입력 (Gong, Chung &amp; Glass, 2021)
-        </figcaption>
-      </figure>
-
-      <figure style="margin: 24px 0 4px;">
-        <img src="model-train-pipeline.png" alt="Teacher-Student 기반 학습 파이프라인"
-             style="width:100%; max-width:760px; border-radius:10px; border:1px solid var(--border); display:block; margin:0 auto; background:#fff;">
-        <figcaption style="margin-top:8px; color:var(--muted); font-size:0.86em; text-align:center;">
-          학습 파이프라인 - Train Data로 학습한 Teacher AST가 Unlabeled Data에 Pseudo label을 부여하고, 이를 원본 Train Data에 합쳐 Student AST를 재학습
-        </figcaption>
-      </figure>
-
-      <figure style="margin: 20px 0 4px;">
-        <img src="model-inference-pipeline.png" alt="추론 파이프라인"
-             style="width:100%; max-width:680px; border-radius:10px; border:1px solid var(--border); display:block; margin:0 auto; background:#fff;">
-        <figcaption style="margin-top:8px; color:var(--muted); font-size:0.86em; text-align:center;">
-          추론 파이프라인 - Trained AST의 예측과 Silero·Wav2vec·Wav2vec2 기반 VAD의 비음성(Non-speech) 판별을 OR 연산으로 결합해 최종 출력 산출
-        </figcaption>
-      </figure>
-
-      <figure style="margin: 20px 0 4px;">
-        <img src="vad-models.png" alt="Voice Active Detector 구성 모델 - Silero, Wav2vec, Wav2vec2"
-             style="width:100%; border-radius:10px; border:1px solid var(--border); display:block; background:#fff;">
-        <figcaption style="margin-top:8px; color:var(--muted); font-size:0.86em; text-align:center;">
-          Voice Active Detector - Silero(VAD)·Wav2vec(STT)·Wav2vec2(STT)로 음성/비음성 구간을 판별해 AST 예측의 오탐을 보정
-        </figcaption>
-      </figure>
-
-      <div class="figure-grid" style="margin-top:16px;">
-        <figure>
-          <img src="pad2d.png" alt="pad2D 데이터 증강 예시">
-          <figcaption>pad2D - 5초 미만/초과 음성 길이를 5초로 통일</figcaption>
-        </figure>
-        <figure>
-          <img src="cutmix-mixup.png" alt="CutMix, MixUp 데이터 증강 예시">
-          <figcaption>CutMix(좌) / MixUp(우) - CQT로 변환된 음성 2개를 결합</figcaption>
-        </figure>
+      <div class="detail-case">
+        <h3>소리 표현과 입력 길이 고정</h3>
+        <p>Mel-Spectrogram, MFCC, CQT를 비교한 뒤 낮은 주파수 대역의 변화를 보기 위해 CQT를 썼다. 짧은 음성은 반복하고 긴 음성은 일부 구간을 선택하는 pad2D 함수로 입력을 5초에 맞췄다. 팀 모델은 이 입력에서 진짜·가짜 음성의 존재 확률을 추정했다.</p>
+        <div class="figure-grid">
+          <figure>
+            <img src="cqt-fake-real.png" alt="CQT로 변환한 Fake 음성과 Real 음성 비교" loading="lazy" decoding="async">
+            <figcaption>CQT에서 본 합성 음성과 실제 음성</figcaption>
+          </figure>
+          <figure>
+            <img src="pad2d.png" alt="pad2D 데이터 증강 예시" loading="lazy" decoding="async">
+            <figcaption>입력 음성을 5초로 맞춘 전처리 예시</figcaption>
+          </figure>
+        </div>
+        <div class="figure-grid figure-grid--stack">
+          <figure>
+            <img src="model-inference-pipeline.png" alt="추론 파이프라인" loading="lazy" decoding="async">
+            <figcaption>팀 추론 흐름 - 음성 구간 판별과 AST 예측을 결합</figcaption>
+          </figure>
+        </div>
       </div>
+    </section>
 
-      <figure style="margin: 20px 0 4px;">
-        <img src="pseudo-labeled.png" alt="Pseudo Labeling 기반 Semi-supervised Learning 개념도"
-             style="width:100%; max-width:640px; border-radius:10px; border:1px solid var(--border); display:block; margin:0 auto; background:#fff;">
-        <figcaption style="margin-top:8px; color:var(--muted); font-size:0.86em; text-align:center;">
-          Pseudo Labeling - Labeled Data로 학습한 모델이 Unlabeled Data에 라벨을 부여해 학습 데이터에 합류
-        </figcaption>
-      </figure>
-
-      <table class="result-table" style="margin-top:20px;">
+    <section class="detail-section" id="results">
+      <h2>증강 실험과 대회 결과</h2>
+      <div class="detail-case">
+        <h3>같은 기준 실험에서 증강 방법을 비교</h3>
+        <p>Noise Overlay, 다중 음성 합성, CutMix·MixUp과 Pseudo Labeling을 비교했다. 표의 개선 폭은 기준 정확도 93.04%와의 차이다. MixUp에서 96.52%로 가장 높았고, pad2D는 95.42%, Pseudo Labeling은 95.23%였다.</p>
+        <table class="result-table" style="margin-top:20px;">
         <caption>Augmentation 기법별 Accuracy 개선</caption>
         <thead>
           <tr><th>Augmentation</th><th class="num">Accuracy</th><th class="num">개선폭</th></tr>
@@ -211,18 +142,74 @@
           <tr class="total"><td>MixUp</td><td class="num">96.52%</td><td class="num">+3.48</td></tr>
         </tbody>
       </table>
-
-      <div class="detail-aside">
-        <span class="aside-label">Role (팀원)</span>
-        데이터 분석 및 전처리: Train data 구조적 문제점 분석, Audio Transformation 비교,
-        Noise Extractor 설계 및 Noise Overlay, 조합 오디오 증강 &nbsp;|&nbsp;
-        AI: pad2D 함수 설계, CutMix/Mixup 실험, Pseudo Labeling 적용
       </div>
+      <div class="detail-case">
+        <h3>대회 결과 확인</h3>
+        <p>DACON 리더보드의 Team AiRLab 최종 점수는 Public 0.18745, Private 0.19001이다. 팀은 전국 7위로 카카오 후원기업상을 받았다. 위 증강 실험의 정확도와 리더보드 점수는 별도의 지표다.</p>
+        <div class="figure-grid figure-grid--stack">
+          <figure>
+            <img src="dacon-leaderboard.png" alt="DACON 최종 리더보드 - AiRLab 전국 7위" loading="lazy" decoding="async">
+            <figcaption>DACON 리더보드 - Team AiRLab 전국 7위</figcaption>
+          </figure>
+        </div>
+      </div>
+      <details class="detail-demo detail-appendix">
+        <summary>나머지 데이터·모델 그림과 대회 포스터</summary>
+        <div class="figure-grid">
+          <figure>
+            <img src="voice-count-diff.png" alt="샘플 당 음성 개수 차이" loading="lazy" decoding="async">
+            <figcaption>샘플 당 음성 개수 차이 - Train은 1개, Test·Unlabeled는 최대 2개</figcaption>
+          </figure>
+          <figure>
+            <img src="length-distribution.png" alt="Train data의 Fake/Real 음성 길이 분포" loading="lazy" decoding="async">
+            <figcaption>Train data의 Fake(빨강)·Real(파랑) 음성 길이 분포 - 0~39초로 다양하며 Fake는 1~2초에, Real은 3~4초에 편중</figcaption>
+          </figure>
+        </div>
+        <div class="figure-grid">
+          <figure>
+            <img src="audio-transform-compare.png" alt="Mel-Spectrogram, MFCC, CQT 비교" loading="lazy" decoding="async">
+            <figcaption>Audio Transformation 비교 - Mel-Spectrogram / MFCC / CQT 중, 저주파 대역 해상도와 시간·주파수 해상도를 모두 확보하는 CQT를 최종 채택</figcaption>
+          </figure>
+          <figure>
+            <img src="dataset-augmentation-tree.png" alt="훈련 데이터셋 구성 다이어그램" loading="lazy" decoding="async">
+            <figcaption>훈련 데이터셋 구성 - Fake/Real 조합 overlay + 추출한 noise overlay (약 248,400개)</figcaption>
+          </figure>
+        </div>
+        <div class="figure-grid">
+          <figure>
+            <img src="ast-architecture.png" alt="AST(Audio Spectrogram Transformer) 모델 구조" loading="lazy" decoding="async">
+            <figcaption>AST 모델 구조 - CQT 스펙트로그램을 패치 단위로 분할해 Transformer Encoder에 입력 (Gong, Chung &amp; Glass, 2021)</figcaption>
+          </figure>
+          <figure>
+            <img src="model-train-pipeline.png" alt="Teacher-Student 기반 학습 파이프라인" loading="lazy" decoding="async">
+            <figcaption>학습 파이프라인 - Train Data로 학습한 Teacher AST가 Unlabeled Data에 Pseudo label을 부여하고, 이를 원본 Train Data에 합쳐 Student AST를 재학습</figcaption>
+          </figure>
+        </div>
+        <div class="figure-grid">
+          <figure>
+            <img src="vad-models.png" alt="Voice Active Detector 구성 모델 - Silero, Wav2vec, Wav2vec2" loading="lazy" decoding="async">
+            <figcaption>Voice Active Detector - Silero(VAD)·Wav2vec(STT)·Wav2vec2(STT)로 음성/비음성 구간을 판별해 AST 예측의 오탐을 보정</figcaption>
+          </figure>
+          <figure>
+            <img src="cutmix-mixup.png" alt="CutMix, MixUp 데이터 증강 예시" loading="lazy" decoding="async">
+            <figcaption>CutMix(좌) / MixUp(우) - CQT로 변환된 음성 2개를 결합</figcaption>
+          </figure>
+        </div>
+        <div class="figure-grid">
+          <figure>
+            <img src="pseudo-labeled.png" alt="Pseudo Labeling 기반 Semi-supervised Learning 개념도" loading="lazy" decoding="async">
+            <figcaption>Pseudo Labeling - Labeled Data로 학습한 모델이 Unlabeled Data에 라벨을 부여해 학습 데이터에 합류</figcaption>
+          </figure>
+          <figure>
+            <img src="competition-poster.png" alt="2024 SW중심대학 디지털 경진대회 AI부문 최종 산출물 포스터" loading="lazy" decoding="async">
+            <figcaption>2024 SW중심대학 디지털 경진대회 AI부문 최종 산출물 포스터 (Team AiRLab)</figcaption>
+          </figure>
+        </div>
+      </details>
     </section>
 
-    <!-- ============= TECH STACK ============= -->
-    <section class="detail-section">
-      <h3>Tech Stack</h3>
+    <section class="detail-section" id="stack">
+      <h2>기술 스택</h2>
       <div class="tech-tags">
         <span class="tag">Ubuntu</span>
         <span class="tag">Python</span>
@@ -237,41 +224,6 @@
         <span class="tag">CutMix / Mixup</span>
         <span class="tag">Semi-supervised Learning</span>
       </div>
-    </section>
-
-    <!-- ============= TEAM ============= -->
-    <section class="detail-section">
-      <h3>Team</h3>
-      <p>국립한밭대학교 정보통신공학과 연구실 AiRLab (총 5명)</p>
-    </section>
-
-    <!-- ============= RESULTS ============= -->
-    <section class="detail-section">
-      <h3>Results &amp; Insights</h3>
-      <ul>
-        <li><strong>2024 SW중심대학 디지털 경진대회 AI 부문 전국 7위 수상 (카카오 후원기업상)</strong></li>
-        <li>DACON 리더보드 최종 스코어 Public 0.18745 / Private 0.19001 (Team AiRLab)</li>
-        <li>제한된 데이터 환경에서 Noise Overlay, Pseudo Labeling 등 여러 방법론으로 성능 극대화 가능성 확인 - MixUp이 가장 큰 폭(+3.48%p)의 성능 개선을 보임</li>
-        <li>생소한 분야에 대한 두려움을 극복하고 팀원으로서 역할을 수행, 논문 검색 및 핵심 내용 파악 능력 향상</li>
-        <li>부족함을 인정하고 팀원들의 장점에서 배우는 자세를 유지, 팀워크가 수상의 원동력이 됨</li>
-        <li>Future Work로 Meta Pseudo Label, Speech Separation(Mossformer) 등을 통한 성능 개선 방향을 제안</li>
-      </ul>
-
-      <figure style="margin: 24px 0 4px;">
-        <img src="dacon-leaderboard.png" alt="DACON 최종 리더보드 - AiRLab 전국 7위"
-             style="width:100%; border-radius:10px; border:1px solid var(--border); display:block;">
-        <figcaption style="margin-top:8px; color:var(--muted); font-size:0.86em; text-align:center;">
-          DACON 최종 리더보드(AWARDS) - Team AiRLab 전국 7위 (Private Score 0.19001)
-        </figcaption>
-      </figure>
-
-      <figure style="margin: 24px 0 4px;">
-        <img src="competition-poster.png" alt="2024 SW중심대학 디지털 경진대회 AI부문 최종 산출물 포스터"
-             style="width:100%; max-width:520px; border-radius:10px; border:1px solid var(--border); display:block; margin:0 auto;">
-        <figcaption style="margin-top:8px; color:var(--muted); font-size:0.86em; text-align:center;">
-          2024 SW중심대학 디지털 경진대회 AI부문 최종 산출물 포스터 (Team AiRLab)
-        </figcaption>
-      </figure>
     </section>
 
   </main>

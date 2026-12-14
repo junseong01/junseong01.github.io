@@ -151,7 +151,7 @@
           <li class="entry">
             <div class="entry-date">2026.06 - Present</div>
             <div>
-              <div class="entry-title">EEG-based Image Generation Research</div>
+              <div class="entry-title">EEG-to-Image Reconstruction</div>
               <div class="entry-org">Hanbat National University (AiRLab) / ETRI</div>
               <div class="entry-details">
                 <ul>
@@ -228,43 +228,34 @@
 
     <!-- ============= PUBLICATIONS ============= -->
     <section id="publications">
-      <div class="section-label">
+      <div class="section-label showcase-heading">
         <h2>Selected Publications</h2>
-        <span class="num">- IN PROGRESS</span>
+        <a class="showcase-heading-link" href="https://scholar.google.com/citations?hl=ko&amp;user=pb91DxAAAAAJ" target="_blank" rel="noopener">
+          Google Scholar <span aria-hidden="true">↗</span>
+        </a>
       </div>
 
-      <ul class="pub-list">
+      <ul class="showcase-list" aria-label="Selected Publications"></ul>
+      <p class="showcase-empty">논문 준비 중</p>
 
-        <!-- <li class="pub">
-          <div class="pub-year">
-            2025
-            <span class="month">Jun</span>
+      <!-- Copy the li below into the list when a publication is ready. Omit links that do not apply. -->
+      <template id="publication-row-template">
+        <li class="showcase-row">
+          <div class="showcase-thumb">
+            <img src="assets/publications/paper-preview.png" alt="" loading="lazy" decoding="async">
           </div>
-          <div class="pub-body">
-            <div class="pub-title">Paper Title Here</div>
-            <div class="pub-authors">
-              <span class="me">Junseong Park</span>,
-              Co-Author Name
-            </div>
-            <div class="pub-venue">
-              Venue Name
-              <span class="if">IF X.X</span>
-            </div>
-            <div class="pub-tags">
-              <span>Tag 1</span>
-              <span>Tag 2</span>
-            </div>
-            <div class="pub-highlight">
-              Summary of the paper's key contribution.
-            </div>
-            <div class="pub-links">
-              <a href="#" target="_blank" rel="noopener">paper</a>
-              <a href="#" target="_blank" rel="noopener">bibtex</a>
+          <div class="showcase-main">
+            <h3 class="showcase-title">Paper title</h3>
+            <p class="showcase-meta"><strong>Junseong Park</strong>, Co-author Name</p>
+            <p class="showcase-meta">Venue · Year</p>
+            <div class="showcase-links">
+              <a href="https://example.com/paper">Paper</a>
+              <a href="https://example.com/project">Project</a>
+              <a href="https://example.com/code">Code</a>
             </div>
           </div>
-        </li> -->
-
-      </ul>
+        </li>
+      </template>
     </section>
 
 
@@ -275,63 +266,84 @@
         <span class="num">- 5</span>
       </div>
 
-      <div class="project-grid">
-
-        <a href="projects/eeg-image-generation/" class="project-card">
-          <div class="project-date">2026</div>
-          <div class="project-body">
-            <div class="project-title">EEG 기반 이미지 생성 연구</div>
-            <div class="project-funder">국립한밭대학교 AiRLab · ETRI</div>
-            <div class="project-desc">이미지를 보거나 떠올릴 때의 뇌파로 이미지 복원을 시도하고, 자극 제시 순서가 평가에 미치는 영향을 분석</div>
-          </div>
-          <div class="project-arrow" aria-hidden="true">→</div>
-        </a>
-
-        <a href="projects/aam-localization/" class="project-card">
-          <div class="project-date">2026</div>
-          <div class="project-body">
-            <div class="project-title">AAM 영상·공간 정합 및 위치 추정 PoC</div>
-            <div class="project-funder">국립한밭대학교 AiRLab · ETRI</div>
-            <div class="project-desc">항공 영상과 지도를 정합해 위치를 연속 추정하고, 조명·기상·지도 변화에 대한 성능을 시뮬레이션에서 평가</div>
-          </div>
-          <div class="project-arrow" aria-hidden="true">→</div>
-        </a>
-
-        <a href="projects/piilot/" class="project-card">
-          <div class="project-date">2026</div>
-          <div class="project-body">
-            <div class="project-title">
-              <span class="lead-tag">AI</span>AI 기반 개인정보 보호 플랫폼 - PIILOT
+      <ul class="showcase-list" aria-label="Projects">
+        <li class="showcase-row showcase-project">
+          <div class="showcase-thumb showcase-thumb--comparison" role="img" aria-label="침실 자극 원본과 보기 EEG로 복원한 이미지 비교">
+            <div>
+              <img src="projects/eeg-image-generation/eeg-bedroom-original.png" alt="" loading="lazy" decoding="async">
+              <span aria-hidden="true">원본</span>
             </div>
-            <div class="project-funder">KT AIVLE School 8기 빅프로젝트 · AI 트랙 대상(1위)</div>
-            <div class="project-desc">기업 인프라에 산재된 개인정보를 AI 모델로 자동 탐지·비식별화하여 보안 및 법적 리스크를 최소화하는 통합 관제 플랫폼</div>
-          </div>
-          <div class="project-arrow">→</div>
-        </a>
-
-        <a href="projects/jaribot/" class="project-card">
-          <div class="project-date">2025</div>
-          <div class="project-body">
-            <div class="project-title">
-              <span class="lead-tag">LEAD</span>자리봇 - AI 기반 좌석 예약 남용 방지 시스템
+            <div>
+              <img src="projects/eeg-image-generation/eeg-bedroom-reconstruction.png" alt="" loading="lazy" decoding="async">
+              <span aria-hidden="true">복원</span>
             </div>
-            <div class="project-funder">국립한밭대학교 전자공학과 · DSC 공유대학 캡스톤디자인</div>
-            <div class="project-desc">도서관 및 카페의 사석화 문제를 해결하기 위한 AIoT 솔루션 (CCTV + 자율이동로봇 + 모바일 앱)</div>
           </div>
-          <div class="project-arrow">→</div>
-        </a>
-
-        <a href="projects/fake-voice-detection/" class="project-card">
-          <div class="project-date">2024</div>
-          <div class="project-body">
-            <div class="project-title">생성 AI의 가짜 음성 검출 및 탐지</div>
-            <div class="project-funder">DACON · 국립한밭대학교 AiRLab</div>
-            <div class="project-desc">생성 AI로 합성된 가짜(Fake) 음성을 실제(Real) 음성과 구별하는 분류 모델 개발 - 전국대회 7위 수상</div>
+          <div class="showcase-main">
+            <h3 class="showcase-title">
+              <span class="showcase-badge showcase-badge--lead" title="주요 연구 참여">LEAD</span>
+              <a href="projects/eeg-image-generation/" class="showcase-primary">EEG-to-Image Reconstruction</a>
+            </h3>
+            <p class="showcase-meta">국립한밭대학교 AiRLab · ETRI · 2026</p>
+            <p class="showcase-desc">시각 자극과 심상 EEG에서 이미지 정보를 얼마나 복원할 수 있는지 평가</p>
           </div>
-          <div class="project-arrow">→</div>
-        </a>
+        </li>
 
-      </div>
+        <li class="showcase-row showcase-project">
+          <div class="showcase-thumb">
+            <img src="projects/aam-localization/aam-reference-estimated-trajectory.jpg" alt="지도 위에 겹쳐 그린 AAM 기준 비행 경로와 추정 경로" loading="lazy" decoding="async">
+          </div>
+          <div class="showcase-main">
+            <h3 class="showcase-title">
+              <span class="showcase-badge showcase-badge--lead" title="주요 연구 참여">LEAD</span>
+              <a href="projects/aam-localization/" class="showcase-primary">AAM 영상·공간 정합 및 위치 추정 PoC</a>
+            </h3>
+            <p class="showcase-meta">국립한밭대학교 AiRLab · ETRI · 2026</p>
+            <p class="showcase-desc">위성항법 없이 항공 영상과 지도를 정합해 위치를 추정하고 경로별로 검증</p>
+          </div>
+        </li>
+
+        <li class="showcase-row showcase-project">
+          <div class="showcase-thumb">
+            <img src="projects/piilot/ai-masking-after.png" alt="PIILOT에서 얼굴 마스킹 전후를 나란히 비교한 화면" loading="lazy" decoding="async">
+          </div>
+          <div class="showcase-main">
+            <h3 class="showcase-title">
+              <span class="showcase-badge showcase-badge--specialty" title="AI·백엔드·인프라">AI·BE·Infra</span>
+              <a href="projects/piilot/" class="showcase-primary">AI 기반 개인정보 보호 플랫폼 - PIILOT</a>
+            </h3>
+            <p class="showcase-meta">KT AIVLE School 8기 빅프로젝트 · AI 트랙 대상(1위) · 2026</p>
+            <p class="showcase-desc">DB와 파일에 흩어진 개인정보를 찾아 마스킹하고 처리 상태를 한곳에서 확인</p>
+          </div>
+        </li>
+
+        <li class="showcase-row showcase-project">
+          <div class="showcase-thumb">
+            <img src="projects/jaribot/system-architecture.png" alt="좌석 예약 앱과 CCTV, 실제 자리봇을 연결한 시스템 구성" loading="lazy" decoding="async">
+          </div>
+          <div class="showcase-main">
+            <h3 class="showcase-title">
+              <span class="showcase-badge showcase-badge--lead" title="팀장">LEAD</span>
+              <a href="projects/jaribot/" class="showcase-primary">자리봇 - AI 기반 좌석 예약 남용 방지 시스템</a>
+            </h3>
+            <p class="showcase-meta">국립한밭대학교 전자공학과 · DSC 공유대학 캡스톤디자인 · 2025</p>
+            <p class="showcase-desc">예약 정보와 실제 좌석 점유를 대조하고 자율이동 로봇으로 대응</p>
+          </div>
+        </li>
+
+        <li class="showcase-row showcase-project">
+          <div class="showcase-thumb">
+            <img src="projects/fake-voice-detection/cqt-fake-real.png" alt="합성 음성과 실제 음성의 CQT 스펙트로그램 비교" loading="lazy" decoding="async">
+          </div>
+          <div class="showcase-main">
+            <h3 class="showcase-title">
+              <span class="showcase-badge showcase-badge--member" title="팀원">MEMBER</span>
+              <a href="projects/fake-voice-detection/" class="showcase-primary">생성 AI의 가짜 음성 검출 및 탐지</a>
+            </h3>
+            <p class="showcase-meta">DACON · 국립한밭대학교 AiRLab · 2024</p>
+            <p class="showcase-desc">다중 음성과 배경 소음이 섞인 환경에서 합성 음성 탐지</p>
+          </div>
+        </li>
+      </ul>
     </section>
 
 
